@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bola parada</title>
+<meta name="description" content="Quanto da Série A vem de bola parada (escanteio, falta, segunda bola e lateral), quais times criam e sofrem mais, e se ser bom nisso se repete de um ano para o outro.">
+<meta name="claude:search" content="Bola parada no Brasileirão Série A 2020 a 2026: participação de escanteios, faltas, segundas bolas e laterais nos gols, xG de bola parada, times que mais criam e sofrem, cabeceadores, batedores de falta direta e persistência de um ano para o outro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;--away:#6ea8ff;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:26ch;margin-top:18px}
+header p,.intro{color:var(--muted);max-width:70ch;margin:12px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+@media(max-width:900px){.duas{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px var(--body);fill:var(--muted)}
+.barras{display:grid;gap:3px;margin-top:16px}
+.br{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.br .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .n small{color:var(--muted)}
+.br.br-br .n{color:var(--accent);font-weight:600}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trilho{position:relative;height:18px}
+.trilho .bar{position:absolute;top:3px;height:12px;border-radius:3px}
+.trilho .ci{position:absolute;top:8px;height:2px;background:var(--fg);opacity:.5}
+.trilho .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.45}
+.eixo{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;font-size:12px;color:var(--muted)}
+.eixo div{display:flex;justify-content:space-between}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px;align-items:center}
+.filtros select,.filtros input{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.filtros input{width:200px}
+.contagem{font-size:14px;color:var(--muted);margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.e,td.e{text-align:left}
+td small{color:var(--muted)}
+tr.br-br td{background:rgba(67,196,147,.07)}
+.mais{margin-top:12px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 14px;font:14px var(--body);cursor:pointer}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--line);color:var(--fg)}
+.pill.ok{background:rgba(67,196,147,.2);color:var(--accent)}.pill.ruim{background:rgba(255,143,107,.18);color:var(--hot)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:1100px){.tres{grid-template-columns:minmax(0,1fr)}}
+.lista{font-size:14px}.lista td{padding:6px 4px}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(min-width:601px){.br,.eixo{grid-template-columns:300px minmax(0,1fr) 48px}}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.mini div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.mini b{display:block;font:700 28px/1 var(--display)}
+.mini span{font-size:13px;color:var(--muted)}
+.seg{display:inline-block;height:10px;border-radius:2px;vertical-align:middle}
+.nota{color:var(--muted);font-size:14px;max-width:80ch}
+.texto p{max-width:80ch}
+.calc{display:grid;gap:12px;margin-top:6px}
+.calc label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.calc label b{color:var(--fg);float:right}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.resultado{margin:14px 0 6px;display:flex;align-items:baseline;gap:12px}
+.resultado b{font:700 54px/1 var(--display);color:var(--accent)}
+.resultado span{color:var(--muted);font-size:14px}
+</style>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1>Um em cada quatro gols sai de bola parada, mas quem cria muito num ano só repete um pouco, e a pontaria nem isso</h1>
+  <p>Escanteios, faltas, segundas bolas e laterais longos da Série A de 2020 a 2026, medidos pelo xG de um modelo próprio: quanto da liga vem daí, quais times criam e sofrem mais e se ser bom em bola parada é uma qualidade que se mantém.</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>De onde vêm os gols</h2>
+  <p class="intro">Bola parada aqui é escanteio, falta, a segunda bola logo depois de uma delas e o lateral longo. Pênalti fica à parte. A participação nos gols mal muda de um ano para o outro.</p>
+  <div class="duas">
+   <div class="painel"><h3>Por temporada</h3><p class="sub">Série A, sem pênaltis</p><div class="scroll"><table id="liga" class="lista"></table></div></div>
+   <div class="painel"><h3>Por tipo de jogada</h3><p class="sub">2020 a 2026, todos os chutes</p><div class="scroll"><table id="situ" class="lista"></table></div><p class="nota" id="situ-txt"></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Escanteio: cabeça ou pé, perto ou longe</h2>
+  <p class="intro">O escanteio é o maior gerador de gols de bola parada. O que decide o valor do chute é a distância, mais que a parte do corpo.</p>
+  <div class="duas">
+   <div class="painel"><h3>Cabeça e pé</h3><p class="sub">Chutes depois de bola parada</p><div class="scroll"><table id="cabpe" class="lista"></table></div></div>
+   <div class="painel"><h3>Cabeçadas de escanteio por distância</h3><p class="sub">Quanto vira gol</p><div class="scroll"><table id="escf" class="lista"></table></div><p class="nota" id="escf-txt"></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Times: quem faz e quem sofre</h2>
+  <p class="intro">Gols e xG de bola parada por time e temporada. "Diferença" é gols menos xG: positivo é gol a mais do que o chute pedia.</p>
+  <div class="filtros"><select id="f-ano-t"></select><select id="f-lado"><option value="pro">Gols feitos</option><option value="sofr">Gols sofridos</option></select><span class="contagem" id="contagem-t"></span></div>
+  <div class="scroll"><table id="times"></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Isso se repete no ano seguinte?</h2>
+  <p class="intro">Correlação de um ano para o seguinte, 96 pares de times-temporadas com 25 jogos ou mais nos dois anos. Faixa de 90% ao lado de cada número.</p>
+  <div class="tres">
+   <div class="painel"><h3>Criar chances</h3><p class="sub">xG de bola parada por jogo</p><div class="mini" id="p-criar"></div></div>
+   <div class="painel"><h3>Fazer o gol</h3><p class="sub">Gols menos xG, por jogo</p><div class="mini" id="p-gol"></div></div>
+   <div class="painel"><h3>Para comparar</h3><p class="sub">Jogo de bola rolando</p><div class="mini" id="p-aberto"></div></div>
+  </div>
+  <p class="nota" id="p-txt" style="margin-top:16px"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Quem aparece nos gols</h2>
+  <p class="intro">Cabeceadores em escanteio, segunda bola e lateral, e quem bate falta de longe (de 16 a 32 m, com o pé). O z diz quão improvável é o saldo só por sorte: acima de 2 chama atenção, mas com tantos jogadores olhados, alguns passam disso sem querer.</p>
+  <div class="duas">
+   <div class="painel"><h3>Cabeceadores</h3><p class="sub">15+ cabeçadas, 2020 a 2026</p><div class="scroll"><table id="cabec" class="lista"></table></div></div>
+   <div class="painel"><h3>Faltas diretas</h3><p class="sub" id="faltas-sub"></p><div class="scroll"><table id="faltas" class="lista"></table></div><p class="nota" id="faltas-txt"></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p><b>Dados.</b> Mapa de finalizações do Sofascore, Série A 2020-2026 (<span id="n-chutes"></span> chutes de bola parada). A situação de jogo vem classificada pela fonte: escanteio, falta, "bola parada" (a segunda bola depois de uma delas) e lateral longo. Só medidas derivadas são publicadas.</p>
+  <p><b>xG.</b> O mesmo <a href="https://1921riuler.github.io/xg-proprio/">modelo próprio</a>: cada temporada é prevista por um modelo treinado nas outras seis. Pênaltis ficam de fora de tudo, exceto da contagem separada.</p>
+  <p><b>Persistência.</b> Para cada time, a métrica por jogo num ano é comparada com a do ano seguinte (2020→2021 até 2025→2026), com faixa de 90% por reamostragem.</p>
+  <p><b>Limites.</b> O Sofascore não diz quem bateu o escanteio nem quantos houve, então não dá para medir o gol por escanteio batido, só por chute. "Falta direta" é um recorte: chute de pé de uma falta, de 16 a 32 m. Em amostras tão pequenas, a diferença entre gol e xG de um batedor ou cabeceador é quase toda sorte.</p>
+  <p class="nota">Código e método: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/bola_parada">base-futebol-br/analises/bola_parada</a>.</p>
+ </div>
+</section>
+<footer class="band">
+ <div class="wrap">Dados: Sofascore (mapa de finalizações) e a base-futebol-br. <a href="https://1921riuler.github.io/">Outros projetos</a>.</div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d = 0) => v == null ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (v, d = 0) => v == null ? '–' : num(v * 100, d) + '%';
+const sg = (v, d = 1) => v == null ? '–' : (v >= 0.5 * 10 ** -d ? '+' : '') + num(v, d);
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+let D;
+const ic = p => `${num(p.ic90[0], 2)} a ${num(p.ic90[1], 2)}`;
+const card = (p, r) => `<div><b>${num(p.r, 2)}</b><span>${r} · ${ic(p)}</span></div>`;
+
+function cabecalho() {
+  const P = D.persistencia, t = D.total;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(D.gerado);
+  $('n-chutes').textContent = num(t.chutes);
+  $('kpis').innerHTML = [
+    [pct(t.part_gols), `dos gols sem pênalti vêm de bola parada (${num(t.gols)} em 2020-2026)`],
+    [num(D.situacoes.find(s => s.cod === 'corner').conv * 100, 1) + '%', 'dos chutes depois de escanteio viram gol; falta, ' + num(D.situacoes.find(s => s.cod === 'free-kick').conv * 100, 1) + '%'],
+    [num(P.xg_bp_jogo.r, 2) + ' × ' + num(P.xg_aberto_jogo.r, 2), 'repetição do xG de um ano para o outro: bola parada × bola rolando'],
+    [num(P.finalizacao_bp.r, 2), 'repetição de gols − xG de bola parada: sorte'],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function tabelas() {
+  $('liga').innerHTML = '<tr><th class="e">Ano</th><th>Gols</th><th>De bola parada</th><th>Participação</th><th>xG de bola parada</th></tr>' +
+    D.liga.map(l => `<tr><td class="e">${l.ano}</td><td>${num(l.gols)}</td><td>${num(l.gols_bp)}</td><td><b>${pct(l.part_gols, 1)}</b></td><td>${num(l.xg_bp, 0)}</td></tr>`).join('');
+  $('situ').innerHTML = '<tr><th class="e">Tipo</th><th>Chutes</th><th>Gols</th><th>Gol por chute</th><th>xG por chute</th></tr>' +
+    D.situacoes.map(s => `<tr><td class="e">${esc(s.nome)}</td><td>${num(s.chutes)}</td><td>${num(s.gols)}</td><td><b>${pct(s.conv, 1)}</b></td><td>${pct(s.xg_chute, 1)}</td></tr>`).join('');
+  const e = D.situacoes.find(s => s.cod === 'corner'), f = D.situacoes.find(s => s.cod === 'free-kick');
+  $('situ-txt').textContent = `O escanteio gera ${num(e.chutes)} chutes e ${num(e.gols)} gols, a maior fatia da bola parada. A falta tem ${num(f.chutes)} chutes e só ${num(f.gols)} gols: a maioria é de longe.`;
+  $('cabpe').innerHTML = '<tr><th class="e">Jogada</th><th class="e">Parte</th><th>Chutes</th><th>Gols</th><th>Gol por chute</th></tr>' +
+    D.cabeca_pe.filter(c => c.chutes > 0).map(c => `<tr><td class="e">${esc(c.situacao)}</td><td class="e">${c.parte}</td><td>${num(c.chutes)}</td><td>${num(c.gols)}</td><td><b>${pct(c.conv, 1)}</b></td></tr>`).join('');
+  $('escf').innerHTML = '<tr><th class="e">Distância ao gol</th><th>Cabeçadas</th><th>Gols</th><th>Gol por chute</th></tr>' +
+    D.escanteio_cabeca.map(c => `<tr><td class="e">${c.faixa}</td><td>${num(c.chutes)}</td><td>${num(c.gols)}</td><td><b>${pct(c.conv, 1)}</b></td></tr>`).join('');
+  const pe = D.escanteio_cabeca[0], lo = D.escanteio_cabeca[2];
+  $('escf-txt').textContent = `Dentro da pequena área, ${pct(pe.conv)} das cabeçadas viram gol; de 9 a 12 m, ${pct(lo.conv)}. Mais da metade das cabeçadas de escanteio sai de 9 m ou mais do gol.`;
+}
+
+function times() {
+  const ano = +$('f-ano-t').value, sofr = $('f-lado').value === 'sofr';
+  let L = D.times.filter(t => t.ano === ano).map(t => sofr
+    ? {time: t.time, g: t.sofr_bp, x: t.xg_sofr_bp, ch: null, part: t.part_sofr, tot: t.sofr_tot}
+    : {time: t.time, g: t.gols_bp, x: t.xg_bp, ch: t.chutes_bp, part: t.part_pro, tot: t.gols_tot});
+  L.sort((a, b) => sofr ? a.g - b.g : b.g - a.g);
+  $('contagem-t').textContent = sofr ? 'Do menos para o mais sofrido' : 'Do mais para o menos goleador de bola parada';
+  $('times').innerHTML = `<tr><th class="e">Time</th><th>Gols de bola parada</th><th>xG</th><th>Diferença</th><th>Do total de gols</th>${sofr ? '' : '<th>Chutes</th>'}</tr>` +
+    L.map(t => `<tr><td class="e">${esc(t.time)}</td><td><b>${num(t.g)}</b></td><td>${num(t.x, 1)}</td><td>${sg(t.g - t.x)}</td><td>${pct(t.part)}</td>${sofr ? '' : `<td>${num(t.ch)}</td>`}</tr>`).join('');
+}
+
+function persist() {
+  const P = D.persistencia;
+  $('p-criar').innerHTML = card(P.xg_bp_jogo, 'xG criado') + card(P.xg_bp_sofr_jogo, 'xG cedido');
+  $('p-gol').innerHTML = card(P.finalizacao_bp, 'ataque: gols − xG') + card(P.defesa_bp, 'defesa: gols sofridos − xG cedido');
+  $('p-aberto').innerHTML = card(P.xg_aberto_jogo, 'xG criado, bola rolando') + card(P.gols_aberto_jogo, 'gols feitos, bola rolando');
+  $('p-txt').textContent = 'Criar chances de bola parada se repete menos do que criar chances jogando: o time muda de cobradores, de zagueiros altos e de treinador. E passar do xG nela é pura sorte de um ano para o outro, como no resto.';
+}
+
+function jogadores() {
+  const lin = (L) => '<tr><th class="e">Jogador</th><th>Chutes</th><th>Gols</th><th>xG</th><th>Dif.</th><th>z</th></tr>' +
+    L.map(j => `<tr><td class="e">${esc(j.jogador)} <small style="color:var(--muted)">${esc(j.time)}</small></td><td>${num(j.chutes)}</td><td><b>${num(j.gols)}</b></td><td>${num(j.xg, 1)}</td><td>${sg(j.dif)}</td><td>${sg(j.z, 1)}</td></tr>`).join('');
+  $('cabec').innerHTML = lin(D.cabeceadores);
+  $('faltas').innerHTML = lin(D.faltas);
+  $('faltas-sub').textContent = `${D.n_batedores} batedores com 15+ chutes, 2020 a 2026`;
+  $('faltas-txt').textContent = 'O time em que mais bateu no período. Em chutes de falta, 1 gol a mais ou a menos muda o z, então o saldo de um batedor quase sempre cabe na sorte.';
+}
+
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  D = d;
+  const anos = [...D.anos].reverse();
+  $('f-ano-t').innerHTML = anos.map(a => `<option>${a}</option>`).join('');
+  $('f-ano-t').onchange = $('f-lado').onchange = times;
+  cabecalho(); tabelas(); times(); persist(); jogadores();
+}).catch(e => { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">Não foi possível carregar os dados.</p>'); console.error(e); });
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
